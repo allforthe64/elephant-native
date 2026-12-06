@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View, Modal, Pressable, TextInput } from 'react-native'
-import React, {useMemo, useState} from 'react'
+import React, {useEffect, useMemo, useState} from 'react'
 import { ScrollView } from 'react-native-gesture-handler'
 
 //fontAwesome imports
@@ -25,9 +25,14 @@ const FocusedFolder = ({folder, folders, files, clear, getTargetFolder, addFolde
     const insets = useSafeAreaInsets()
 
     const [add, setAdd] = useState(false)
+    const [sheetReady, setSheetReady] = useState(false)
     const [newFolderName, setNewFolderName] = useState('')
     const [focusedFileId, setFocusedFileId] = useState(null)
-    const folderRef = useAutoFocusOn(add, 350)
+    const folderRef = useAutoFocusOn(add && sheetReady, 200)
+
+    useEffect(() => {
+        if (!add) setSheetReady(false)
+    }, [add])
 
     // Read the folder and its contents from the live lists so renames and moves show up immediately.
     const current = folders.find(f => f.id === folder.folder.id) || folder.folder
@@ -76,21 +81,41 @@ const FocusedFolder = ({folder, folders, files, clear, getTargetFolder, addFolde
                     </View>
                     <ScrollView
                       style={styles.listScroll}
-                      contentContainerStyle={styles.listContent}
+                      contentContainerStyle={[
+                        styles.listContent,
+                        subFolders.length === 0 && folderFiles.length === 0 && styles.listContentEmpty,
+                      ]}
                       showsVerticalScrollIndicator={false}
                       keyboardShouldPersistTaps="handled"
                     >
-                            {subFolders.map((f) => <Folder key={f.id} folder={f} folders={folders} getTargetFolder={getTargetFolder} renameFolder={renameFolder} moveFolder={moveFolder} deleteFolder={deleteFolder}/>)}
-                            {folderFiles.map((file) => <File key={file.fileId} focus={focusFile} file={file} />)}
+                            {subFolders.length === 0 && folderFiles.length === 0 ? (
+                                <Text style={styles.emptyMessage}>No files/subfolders in this folder</Text>
+                            ) : (
+                                <>
+                                    {subFolders.map((f) => <Folder key={f.id} folder={f} folders={folders} getTargetFolder={getTargetFolder} renameFolder={renameFolder} moveFolder={moveFolder} deleteFolder={deleteFolder}/>)}
+                                    {folderFiles.map((file) => <File key={file.fileId} focus={focusFile} file={file} />)}
+                                </>
+                            )}
                     </ScrollView> 
                     {add ? 
-                        <Modal presentationStyle='pageSheet' animationType='slide' onRequestClose={() => setAdd(false)} onShow={() => setTimeout(()=>{
-                            folderRef.current?.focus?.()
-                        }, 350)}>
+                        <Modal
+                          presentationStyle='pageSheet'
+                          animationType='slide'
+                          onRequestClose={() => {
+                            setAdd(false)
+                            setSheetReady(false)
+                            setNewFolderName('')
+                          }}
+                          onShow={() => {
+                            setSheetReady(true)
+                            folderRef.focusNow?.()
+                          }}
+                        >
                             <View style={tabletStyle(isTablet, {flex: 1, height: '100%', width: '100%', backgroundColor: '#fff'}, {flex: 1, maxWidth: modalMaxWidth, alignSelf: 'center'})}>
                                 <View style={{display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', paddingRight: '5%', paddingTop: '10%',width: '100%'}}>
                                     <Pressable onPress={() => {
                                         setAdd(false)
+                                        setSheetReady(false)
                                         setNewFolderName('')
                                     }}>
                                     <FontAwesomeIcon icon={faXmark} color={'#593060'} size={30}/>
@@ -103,7 +128,18 @@ const FocusedFolder = ({folder, folders, files, clear, getTargetFolder, addFolde
                                         <View style={styles.iconHolder}>
                                         <FontAwesomeIcon icon={faFolder} size={22} color='#9F37B0'/>
                                         </View>
-                                        <TextInput placeholder='Enter new name' placeholderTextColor={'#593060'} value={newFolderName} style={styles.addFolderInput} onChangeText={(e) => setNewFolderName(e)} ref={folderRef} autoFocus showSoftInputOnFocus onLayout={() => setTimeout(() => folderRef.current?.focus?.(), 50)}/>
+                                        <TextInput
+                                          placeholder='Enter new name'
+                                          placeholderTextColor={'#593060'}
+                                          value={newFolderName}
+                                          style={styles.addFolderInput}
+                                          onChangeText={(e) => setNewFolderName(e)}
+                                          ref={folderRef}
+                                          autoFocus
+                                          showSoftInputOnFocus
+                                          blurOnSubmit={false}
+                                          onLayout={() => folderRef.focusNow?.()}
+                                        />
                                     </View>
                                     <YellowButton
                                         size="md"
@@ -161,6 +197,17 @@ const styles = StyleSheet.create({
     listContent: {
         paddingBottom: 16,
         flexGrow: 1,
+    },
+    listContentEmpty: {
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    emptyMessage: {
+        color: '#593060',
+        fontSize: 18,
+        fontWeight: '600',
+        textAlign: 'center',
+        paddingHorizontal: 24,
     },
     addButtonRow: {
         width: '100%',

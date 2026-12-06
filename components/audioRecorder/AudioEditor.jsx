@@ -62,6 +62,8 @@ const AudioEditor = ({recordingLine, index, deleteFunc, editRecordings, recordin
                     <TextInput
                         ref={inputRef}
                         autoFocus
+                        showSoftInputOnFocus
+                        blurOnSubmit={false}
                         style={styles.input}
                         value={draftName}
                         onChangeText={setDraftName}
@@ -70,6 +72,7 @@ const AudioEditor = ({recordingLine, index, deleteFunc, editRecordings, recordin
                         returnKeyType='done'
                         onSubmitEditing={toggleRename}
                         accessibilityLabel='New recording name'
+                        onLayout={() => inputRef.focusNow?.()}
                     />
                 </View>
             </View>

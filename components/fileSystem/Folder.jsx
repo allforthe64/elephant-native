@@ -125,7 +125,18 @@ const Folder = ({folder, getTargetFolder, deleteFolder, renameFolder, moveFolder
                           <View style={styles.iconHolder}>
                               <FontAwesomeIcon icon={faFolder} size={22} color='#9F37B0'/>
                           </View>
-                          <TextInput value={newName} style={{color: '#593060', fontSize: 20, fontWeight: 'bold', borderBottomColor: '#593060', borderBottomWidth: 2, width: '70%', marginLeft: '5%'}} placeholderTextColor={'#593060'} placeholder='Enter new name' onChangeText={(e) => setNewName(e)} autoFocus ref={renameInputRef}/>
+                          <TextInput
+                            value={newName}
+                            style={{color: '#593060', fontSize: 20, fontWeight: 'bold', borderBottomColor: '#593060', borderBottomWidth: 2, width: '70%', marginLeft: '5%'}}
+                            placeholderTextColor={'#593060'}
+                            placeholder='Enter new name'
+                            onChangeText={(e) => setNewName(e)}
+                            autoFocus
+                            showSoftInputOnFocus
+                            blurOnSubmit={false}
+                            ref={renameInputRef}
+                            onLayout={() => renameInputRef.focusNow?.()}
+                          />
                         </View>
                         <View style={{display: 'flex', flexDirection: 'row', width: '100%', justifyContent: 'space-around', marginTop: '4%'}}>
                             <YellowButton size="sm" icon={faFloppyDisk} label="Save" onPress={handleNameChange} />
@@ -149,6 +160,7 @@ const Folder = ({folder, getTargetFolder, deleteFolder, renameFolder, moveFolder
                           <YellowButton size="sm" icon={faPencil} label="Rename" onPress={() => {
                             setNewName('')
                             setEditName(true)
+                            setTimeout(() => renameInputRef.focusNow?.(), 50)
                           }} />
                           {canMove &&
                               <YellowButton size="sm" icon={faArrowRight} label="Move Folder" onPress={() => setMoveFolder(true)} />

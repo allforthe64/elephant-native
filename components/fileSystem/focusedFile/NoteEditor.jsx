@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Modal, View, Text, TextInput, Pressable, Keyboard, StyleSheet } from 'react-native'
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome'
 import { faCheck, faXmark } from '@fortawesome/free-solid-svg-icons'
@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import YellowButton from '../../ui/YellowButton'
 import { useKeyboardHeight } from '../../../hooks/useKeyboardHeight'
 import { useResponsiveLayout } from '../../../hooks/useResponsiveLayout'
+import { useAutoFocusOn } from '../../../hooks/useAutoFocusOn'
 
 /** Full-screen editor for a note; `note` comes from useNote(). */
 const NoteEditor = ({ note, onSave, onClose }) => {
@@ -13,21 +14,29 @@ const NoteEditor = ({ note, onSave, onClose }) => {
   const insets = useSafeAreaInsets()
   const keyboardHeight = useKeyboardHeight()
   const [editing, setEditing] = useState(false)
-  const inputRef = useRef(null)
+  const [sheetReady, setSheetReady] = useState(false)
+  const ready = note.status === 'ready'
+  const inputRef = useAutoFocusOn(sheetReady && ready, 200)
 
   useEffect(() => {
     if (!editing) Keyboard.dismiss()
-    else inputRef.current?.focus()
-  }, [editing])
+    else inputRef.focusNow?.()
+  }, [editing, inputRef])
 
-  const ready = note.status === 'ready'
+  // Note text may finish loading after the sheet is already open
+  useEffect(() => {
+    if (sheetReady && ready) inputRef.focusNow?.()
+  }, [sheetReady, ready, inputRef])
 
   return (
     <Modal
       animationType="slide"
       presentationStyle="pageSheet"
       onRequestClose={onClose}
-      onShow={() => setTimeout(() => inputRef.current?.focus(), 200)}
+      onShow={() => {
+        setSheetReady(true)
+        if (ready) inputRef.focusNow?.()
+      }}
     >
       {/* Pad by keyboard height instead of translating: the note box starts at the top, so a lift would push it off-screen */}
       <View
@@ -58,6 +67,12 @@ const NoteEditor = ({ note, onSave, onClose }) => {
             placeholderTextColor="#593060"
             onChangeText={note.setText}
             onFocus={() => { if (ready) setEditing(true) }}
+            autoFocus={ready}
+            showSoftInputOnFocus
+            blurOnSubmit={false}
+            onLayout={() => {
+              if (ready) inputRef.focusNow?.()
+            }}
           />
           <View style={styles.actions}>
             <YellowButton

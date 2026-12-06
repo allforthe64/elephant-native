@@ -142,7 +142,10 @@ const FocusedFileComp = ({ file, focus, deleteFile, renameFileFunction, handleFi
               fileURL={fileURL}
               kind={kind}
               isNote={note.isNote}
-              onRename={() => setView('rename')}
+              onRename={() => {
+                setView('rename')
+                setTimeout(() => renameInputRef.focusNow?.(), 50)
+              }}
               onMove={() => setView('move')}
               onEditNote={() => setView('note')}
               onDelete={() => setView('delete')}

@@ -33,6 +33,10 @@ const DestinationPicker = ({ save, title, footer, nameHeading, nameRef, onClose 
             placeholder="Enter name"
             placeholderTextColor="#593060"
             style={styles.input}
+            autoFocus
+            showSoftInputOnFocus
+            blurOnSubmit={false}
+            onLayout={() => nameRef?.focusNow?.()}
           />
         </View>
         <View style={styles.nameActions}>
@@ -76,7 +80,7 @@ const DestinationPicker = ({ save, title, footer, nameHeading, nameRef, onClose 
             style={styles.input}
             autoFocus
             showSoftInputOnFocus
-            onLayout={() => save.addFolderInputRef.current?.focus?.()}
+            onLayout={() => save.addFolderInputRef.focusNow?.()}
             onSubmitEditing={save.addFolder}
             returnKeyType="done"
           />

@@ -20,7 +20,10 @@ const RenameFileForm = ({ value, onChangeText, inputRef, onRename, onRenameAndMo
           placeholderTextColor="#593060"
           onChangeText={onChangeText}
           autoFocus
+          showSoftInputOnFocus
+          blurOnSubmit={false}
           ref={inputRef}
+          onLayout={() => inputRef?.focusNow?.()}
         />
       </View>
       <View style={styles.actions}>

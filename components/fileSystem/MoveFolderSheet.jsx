@@ -22,7 +22,15 @@ const MoveFolderSheet = ({ folder, onMove, onClose }) => {
   const footer = (
     <StickyFooter>
       <View style={styles.row}>
-        <YellowButton size="sm" icon={faPlus} label="Add Folder" onPress={() => save.setAddFolderForm(true)} />
+        <YellowButton
+          size="sm"
+          icon={faPlus}
+          label="Add Folder"
+          onPress={() => {
+            save.setAddFolderForm(true)
+            setTimeout(() => save.addFolderInputRef.focusNow?.(), 50)
+          }}
+        />
         <YellowButton
           size="sm"
           icon={faArrowRight}
