@@ -1,87 +1,57 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { StyleSheet, Platform, ScrollView, View, useWindowDimensions } from 'react-native'
+import React, { useEffect, useState } from 'react'
+import { StyleSheet, ScrollView } from 'react-native'
 import { useKeyboardHeight } from '../../hooks/useKeyboardHeight'
 
-const KEYBOARD_GAP = 16
-
 /**
- * Keeps modal add/rename forms (input + Save) above the soft keyboard.
+ * Keeps modal add/rename forms (input + Save) reachable while the keyboard is open.
  * Wrap the form block only — not the entire destination picker.
  *
- * ScrollView + keyboardShouldPersistTaps lets Save receive the tap while
- * the keyboard is open (a View swallows that first tap to dismiss).
- * Lift is held briefly after hide so the button does not jump mid-press.
- *
- * On iOS the lift is only as much as the form actually overlaps the keyboard,
- * so headings above the input are not pushed off-screen.
+ * Do not translateY the form: that pushed headings/inputs off the top of
+ * pageSheets and blurred the focused field. Pad the bottom instead so Save
+ * can sit above the keyboard, and keep taps working while it is open.
  */
 const KeyboardSafeForm = ({ children, style }) => {
   const rawHeight = useKeyboardHeight()
-  const [liftHeight, setLiftHeight] = useState(0)
-  const { height: windowHeight } = useWindowDimensions()
-  const contentRef = useRef(null)
-  const liftRef = useRef(0)
-  const [contentBottom, setContentBottom] = useState(null)
+  const [pad, setPad] = useState(0)
 
   useEffect(() => {
     if (rawHeight > 0) {
-      setLiftHeight(rawHeight)
+      setPad(rawHeight)
       return
     }
-    const timeout = setTimeout(() => setLiftHeight(0), 200)
+    const timeout = setTimeout(() => setPad(0), 200)
     return () => clearTimeout(timeout)
   }, [rawHeight])
-
-  const measure = () => {
-    contentRef.current?.measureInWindow((x, y, width, height) => {
-      if (height > 0) setContentBottom(y + height + liftRef.current)
-    })
-  }
-
-  useEffect(() => {
-    if (rawHeight > 0) measure()
-  }, [rawHeight])
-
-  const maxLift = liftHeight > 0
-    ? Math.min(
-        liftHeight * (Platform.OS === 'ios' ? 0.55 : 0.5),
-        Platform.OS === 'ios' ? 280 : 260,
-      )
-    : 0
-
-  const overlap = Platform.OS === 'ios' && contentBottom != null
-    ? contentBottom + KEYBOARD_GAP - (windowHeight - liftHeight)
-    : maxLift
-  const lift = liftHeight > 0 ? Math.max(0, Math.min(maxLift, overlap)) : 0
-  liftRef.current = lift
 
   return (
     <ScrollView
       keyboardShouldPersistTaps="always"
       keyboardDismissMode="none"
-      scrollEnabled={false}
+      automaticallyAdjustKeyboardInsets={false}
+      automaticallyAdjustContentInsets={false}
       bounces={false}
+      showsVerticalScrollIndicator={false}
+      style={styles.scroll}
       contentContainerStyle={[
         styles.root,
-        lift > 0 && { transform: [{ translateY: -lift }], paddingBottom: 16 },
+        pad > 0 && { paddingBottom: pad + 16 },
         style,
       ]}
     >
-      <View ref={contentRef} onLayout={measure} collapsable={false} style={styles.content}>
-        {children}
-      </View>
+      {children}
     </ScrollView>
   )
 }
 
 const styles = StyleSheet.create({
+  scroll: {
+    flex: 1,
+    width: '100%',
+  },
   root: {
     width: '100%',
     alignItems: 'center',
-  },
-  content: {
-    width: '100%',
-    alignItems: 'center',
+    flexGrow: 0,
   },
 })
 

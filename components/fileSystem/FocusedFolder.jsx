@@ -87,7 +87,7 @@ const FocusedFolder = ({folder, folders, files, clear, getTargetFolder, addFolde
                         <Modal presentationStyle='pageSheet' animationType='slide' onRequestClose={() => setAdd(false)} onShow={() => setTimeout(()=>{
                             folderRef.current?.focus?.()
                         }, 350)}>
-                            <View style={tabletStyle(isTablet, {height: '100%', width: '100%', backgroundColor: '#fff'}, {maxWidth: modalMaxWidth, alignSelf: 'center'})}>
+                            <View style={tabletStyle(isTablet, {flex: 1, height: '100%', width: '100%', backgroundColor: '#fff'}, {flex: 1, maxWidth: modalMaxWidth, alignSelf: 'center'})}>
                                 <View style={{display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', paddingRight: '5%', paddingTop: '10%',width: '100%'}}>
                                     <Pressable onPress={() => {
                                         setAdd(false)
@@ -99,11 +99,11 @@ const FocusedFolder = ({folder, folders, files, clear, getTargetFolder, addFolde
                                 <KeyboardSafeForm>
                                 <View style={styles.addFolderContainer}>
                                     <Text style={styles.addFolderHeading}>Add new folder:</Text>
-                                    <View style={{display: 'flex', flexDirection: 'row', justifyContent: 'space-around', marginBottom: '6%'}}>
+                                    <View style={styles.addFolderInputRow}>
                                         <View style={styles.iconHolder}>
                                         <FontAwesomeIcon icon={faFolder} size={22} color='#9F37B0'/>
                                         </View>
-                                        <TextInput placeholder='Enter new name' placeholderTextColor={'#593060'} value={newFolderName} style={{color: '#593060', fontSize: 22, fontWeight: 'bold', borderBottomColor: '#593060', borderBottomWidth: 2, width: '70%', marginLeft: '5%'}} onChangeText={(e) => setNewFolderName(e)} ref={folderRef} autoFocus showSoftInputOnFocus onLayout={() => setTimeout(() => folderRef.current?.focus?.(), 50)}/>
+                                        <TextInput placeholder='Enter new name' placeholderTextColor={'#593060'} value={newFolderName} style={styles.addFolderInput} onChangeText={(e) => setNewFolderName(e)} ref={folderRef} autoFocus showSoftInputOnFocus onLayout={() => setTimeout(() => folderRef.current?.focus?.(), 50)}/>
                                     </View>
                                     <YellowButton
                                         size="md"
@@ -228,16 +228,31 @@ const styles = StyleSheet.create({
       },
     addFolderContainer: {
         width: '100%',
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
+        paddingTop: 24,
+        paddingHorizontal: '5%',
         alignItems: 'center',
+    },
+    addFolderInputRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-around',
+        width: '100%',
+        marginBottom: 24,
+    },
+    addFolderInput: {
+        color: '#593060',
+        fontSize: 22,
+        fontWeight: 'bold',
+        borderBottomColor: '#593060',
+        borderBottomWidth: 2,
+        width: '70%',
+        marginLeft: '5%',
     },
     addFolderHeading: {
         fontWeight: '600',
         fontSize: 40,
         color: '#593060',
-        marginBottom: '10%',
+        marginBottom: 28,
+        textAlign: 'center',
     }
 })
