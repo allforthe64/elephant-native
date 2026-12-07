@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// Deploy with `firebase deploy --only storage`, or paste into Firebase console > Storage > Rules.
+// The API routes use the Admin SDK (and signed URLs), which bypass these rules.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // App tutorial video (and any other public marketing/help assets under /public/)
+    match /public/{allPaths=**} {
+      allow get: if request.auth != null;
+      allow list, create, update, delete: if false;
+    }
+
+    // Uploads, thumbnails and copies of shared files: {uid}/{name}
+    // Anyone holding the exact path can read (share links work while signed out), but only the owner can
+    // list their folder or write to it. This also covers docs/ and converted-pdfs/, which no user owns.
+    match /{uid}/{fileName} {
+      allow get: if uid != 'converted-pdfs' && uid != 'public';
+      allow list: if isOwner(uid);
+      allow create, update, delete: if isOwner(uid);
+    }
+
+    // Word docs are stored at the bucket root as {date}^&{uid}
+    match /{fileName} {
+      allow get: if true;
+      allow create, update, delete: if request.auth != null && fileName.matches('.*\\^&' + request.auth.uid);
+    }
+  }
+}

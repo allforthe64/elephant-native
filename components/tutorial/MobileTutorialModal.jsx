@@ -18,8 +18,8 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import YellowButton from '../ui/YellowButton'
 import { Brand } from '../../constants/layout'
+import { getMobileTutorialVideoUrl } from '../../firebase/tutorial'
 
-const TUTORIAL_VIDEO = require('../../assets/tutorial/My_Elephant_App_Tutorial.mp4')
 const CONTROLS_IDLE_MS = 3200
 
 const MobileTutorialModal = ({ visible, saving, onClose, onDoNotShowAgain, onCompleted }) => {
@@ -31,6 +31,9 @@ const MobileTutorialModal = ({ visible, saving, onClose, onDoNotShowAgain, onCom
   const [expanded, setExpanded] = useState(false)
   const [controlsVisible, setControlsVisible] = useState(true)
   const [playing, setPlaying] = useState(false)
+  const [videoUri, setVideoUri] = useState(null)
+  const [videoError, setVideoError] = useState(null)
+  const [loadingVideo, setLoadingVideo] = useState(false)
 
   const clearHideTimer = useCallback(() => {
     if (hideTimerRef.current) {
@@ -61,9 +64,36 @@ const MobileTutorialModal = ({ visible, saving, onClose, onDoNotShowAgain, onCom
   }, [clearHideTimer])
 
   useEffect(() => {
-    if (!visible) resetPlayerUi()
+    if (!visible) {
+      resetPlayerUi()
+      setVideoUri(null)
+      setVideoError(null)
+      setLoadingVideo(false)
+    }
     return clearHideTimer
   }, [visible, resetPlayerUi, clearHideTimer])
+
+  useEffect(() => {
+    if (!visible) return
+    let cancelled = false
+    setLoadingVideo(true)
+    setVideoError(null)
+    ;(async () => {
+      try {
+        const url = await getMobileTutorialVideoUrl()
+        if (!cancelled) setVideoUri(url)
+      } catch (err) {
+        console.warn('Tutorial video URL failed:', err?.message || err)
+        if (!cancelled) {
+          setVideoUri(null)
+          setVideoError(err?.message || 'Could not load tutorial video')
+        }
+      } finally {
+        if (!cancelled) setLoadingVideo(false)
+      }
+    })()
+    return () => { cancelled = true }
+  }, [visible])
 
   useEffect(() => {
     if (!visible || saving) return
@@ -131,21 +161,32 @@ const MobileTutorialModal = ({ visible, saving, onClose, onDoNotShowAgain, onCom
           )}
 
           <View style={[styles.playerShell, expanded && styles.playerShellExpanded]}>
-            <Pressable style={styles.videoHitArea} onPress={onVideoPress}>
-              <Video
-                ref={videoRef}
-                style={styles.video}
-                source={TUTORIAL_VIDEO}
-                useNativeControls={false}
-                resizeMode="contain"
-                shouldPlay={!saving && visible}
-                isLooping={false}
-                onPlaybackStatusUpdate={handleStatus}
-                onError={(err) => console.warn('Tutorial video error:', err)}
-              />
-            </Pressable>
+            {loadingVideo ? (
+              <View style={styles.videoStatus}>
+                <ActivityIndicator color="#fff" />
+                <Text style={styles.videoStatusText}>Loading tutorial...</Text>
+              </View>
+            ) : videoError ? (
+              <View style={styles.videoStatus}>
+                <Text style={styles.videoStatusText}>{videoError}</Text>
+              </View>
+            ) : videoUri ? (
+              <Pressable style={styles.videoHitArea} onPress={onVideoPress}>
+                <Video
+                  ref={videoRef}
+                  style={styles.video}
+                  source={{ uri: videoUri }}
+                  useNativeControls={false}
+                  resizeMode="contain"
+                  shouldPlay={!saving && visible}
+                  isLooping={false}
+                  onPlaybackStatusUpdate={handleStatus}
+                  onError={(err) => console.warn('Tutorial video error:', err)}
+                />
+              </Pressable>
+            ) : null}
 
-            {controlsVisible && (
+            {controlsVisible && videoUri && !loadingVideo && !videoError && (
               <View style={styles.controlsOverlay} pointerEvents="box-none">
                 <Pressable
                   accessibilityLabel={playing ? 'Pause tutorial' : 'Play tutorial'}
@@ -249,6 +290,18 @@ const styles = StyleSheet.create({
   video: {
     width: '100%',
     height: '100%',
+  },
+  videoStatus: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    gap: 10,
+  },
+  videoStatusText: {
+    color: '#fff',
+    textAlign: 'center',
+    fontSize: 14,
   },
   controlsOverlay: {
     ...StyleSheet.absoluteFillObject,
