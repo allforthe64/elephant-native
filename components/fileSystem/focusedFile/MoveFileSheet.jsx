@@ -31,15 +31,7 @@ const MoveFileSheet = ({ file, renaming, onMove, onRenameAndMove, onRenameOnly, 
       {renaming ? (
         <>
           <View style={styles.row}>
-            <YellowButton
-              size="sm"
-              icon={faPlus}
-              label="Add Folder"
-              onPress={() => {
-                save.setAddFolderForm(true)
-                setTimeout(() => save.addFolderInputRef.focusNow?.(), 50)
-              }}
-            />
+            <YellowButton size="sm" icon={faPlus} label="Add Folder" onPress={() => save.setAddFolderForm(true)} />
             <YellowButton size="sm" icon={faArrowRight} label="Name + Move" dimmed={!canMove} onPress={confirm(onRenameAndMove)} />
           </View>
           <Text style={styles.orText}>Or</Text>
@@ -49,15 +41,7 @@ const MoveFileSheet = ({ file, renaming, onMove, onRenameAndMove, onRenameOnly, 
         </>
       ) : (
         <View style={styles.row}>
-          <YellowButton
-            size="sm"
-            icon={faPlus}
-            label="Add Folder"
-            onPress={() => {
-              save.setAddFolderForm(true)
-              setTimeout(() => save.addFolderInputRef.focusNow?.(), 50)
-            }}
-          />
+          <YellowButton size="sm" icon={faPlus} label="Add Folder" onPress={() => save.setAddFolderForm(true)} />
           <YellowButton size="sm" icon={faArrowRight} label="Confirm Move" dimmed={!canMove} onPress={confirm(onMove)} />
         </View>
       )}

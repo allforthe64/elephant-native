@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { addFolder as addFolderToUser } from '../firebase/fileSystem'
 import { sortByName } from '../utils/sortByName'
-import { useAutoFocusOn } from './useAutoFocusOn'
 import { useUserDoc } from './useUserDoc'
 
 const NO_DESTINATION = { id: null, fileName: null, nestedUnder: null }
@@ -34,7 +33,6 @@ export function useSaveDestination({ isHidden, startIn = null } = {}) {
   const [newFolderName, setNewFolderName] = useState('')
   const [focusedFolder, setFocusedFolder] = useState(startIn || null)
   const [destination, setDestination] = useState(NO_DESTINATION)
-  const addFolderInputRef = useAutoFocusOn(addFolderForm)
 
   useEffect(() => {
     if (!userInst) return
@@ -140,7 +138,6 @@ export function useSaveDestination({ isHidden, startIn = null } = {}) {
     setAddFolderForm,
     newFolderName,
     setNewFolderName,
-    addFolderInputRef,
     addFolder,
     focusedFolder,
     focusedFolderInst,

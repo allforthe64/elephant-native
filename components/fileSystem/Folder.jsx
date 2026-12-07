@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, TouchableOpacity, Modal, Pressable, TextInput, ScrollView } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, Modal, Pressable, ScrollView } from 'react-native';
 import React, {useState} from 'react'
 
 //font awesome imports
@@ -14,8 +14,37 @@ import {
 } from './fileSystemRowStyles';
 import KeyboardSafeForm from '../ui/KeyboardSafeForm';
 import YellowButton from '../ui/YellowButton';
-import { useAutoFocusOn } from '../../hooks/useAutoFocusOn';
+import DeferredFocusTextInput from '../ui/DeferredFocusTextInput';
+import { useDeferredMount } from '../../hooks/useDeferredMount';
 import MoveFolderSheet from './MoveFolderSheet';
+
+const FolderRenameForm = ({ newName, setNewName, onSave, onCancel }) => {
+  const ready = useDeferredMount(true, 50)
+  return (
+    <KeyboardSafeForm>
+      <View style={{paddingTop: '40%', display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%'}}>
+        <Text style={{color: '#593060', fontSize: 35, fontWeight: '700'}}>Rename folder:</Text>
+        <View style={{display: 'flex', flexDirection: 'row', width: '100%', justifyContent: 'center',  marginTop: '10%'}}>
+          <View style={styles.iconHolder}>
+            <FontAwesomeIcon icon={faFolder} size={22} color='#9F37B0'/>
+          </View>
+          <DeferredFocusTextInput
+            ready={ready}
+            value={newName}
+            style={{color: '#593060', fontSize: 20, fontWeight: 'bold', borderBottomColor: '#593060', borderBottomWidth: 2, width: '70%', marginLeft: '5%'}}
+            placeholderTextColor={'#593060'}
+            placeholder='Enter new name'
+            onChangeText={setNewName}
+          />
+        </View>
+        <View style={{display: 'flex', flexDirection: 'row', width: '100%', justifyContent: 'space-around', marginTop: '4%'}}>
+          <YellowButton size="sm" icon={faFloppyDisk} label="Save" onPress={onSave} />
+          <YellowButton size="sm" icon={faXmark} label="Cancel" onPress={onCancel} />
+        </View>
+      </View>
+    </KeyboardSafeForm>
+  )
+}
 
 const Folder = ({folder, getTargetFolder, deleteFolder, renameFolder, moveFolder: moveFolderTo, folders}) => {
   const { isTablet, contentFill, modalMaxWidth } = useResponsiveLayout()
@@ -28,7 +57,6 @@ const Folder = ({folder, getTargetFolder, deleteFolder, renameFolder, moveFolder
   const [editName, setEditName] = useState(false)
   const [moveFolder, setMoveFolder] = useState(false)
   const [newName, setNewName] = useState('')
-  const renameInputRef = useAutoFocusOn(editName)
 
   // A nested folder can always move up to a top-level folder; a top-level one needs another top-level folder.
   const canMove = folder.nestedUnder !== '' ||
@@ -117,34 +145,14 @@ const Folder = ({folder, getTargetFolder, deleteFolder, renameFolder, moveFolder
                         <FontAwesomeIcon icon={faXmark} color={'#593060'} size={30}/>
                       </Pressable>
                     </View>
-                    {editName ? /*Code for renaming a folder */ 
-                    <KeyboardSafeForm>
-                    <View style={{paddingTop: '40%', display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%'}}>
-                        <Text style={{color: '#593060', fontSize: 35, fontWeight: '700'}}>Rename folder:</Text>
-                        <View style={{display: 'flex', flexDirection: 'row', width: '100%', justifyContent: 'center',  marginTop: '10%'}}>
-                          <View style={styles.iconHolder}>
-                              <FontAwesomeIcon icon={faFolder} size={22} color='#9F37B0'/>
-                          </View>
-                          <TextInput
-                            value={newName}
-                            style={{color: '#593060', fontSize: 20, fontWeight: 'bold', borderBottomColor: '#593060', borderBottomWidth: 2, width: '70%', marginLeft: '5%'}}
-                            placeholderTextColor={'#593060'}
-                            placeholder='Enter new name'
-                            onChangeText={(e) => setNewName(e)}
-                            autoFocus
-                            showSoftInputOnFocus
-                            blurOnSubmit={false}
-                            ref={renameInputRef}
-                            onLayout={() => renameInputRef.focusNow?.()}
-                          />
-                        </View>
-                        <View style={{display: 'flex', flexDirection: 'row', width: '100%', justifyContent: 'space-around', marginTop: '4%'}}>
-                            <YellowButton size="sm" icon={faFloppyDisk} label="Save" onPress={handleNameChange} />
-                            <YellowButton size="sm" icon={faXmark} label="Cancel" onPress={() => setEditName(false)} />
-                        </View>
-                    </View>
-                    </KeyboardSafeForm>
-                    :
+                    {editName ? (
+                    <FolderRenameForm
+                      newName={newName}
+                      setNewName={setNewName}
+                      onSave={handleNameChange}
+                      onCancel={() => setEditName(false)}
+                    />
+                    ) :
                       <ScrollView
                         style={{ flex: 1, width: '100%' }}
                         contentContainerStyle={{
@@ -160,7 +168,6 @@ const Folder = ({folder, getTargetFolder, deleteFolder, renameFolder, moveFolder
                           <YellowButton size="sm" icon={faPencil} label="Rename" onPress={() => {
                             setNewName('')
                             setEditName(true)
-                            setTimeout(() => renameInputRef.focusNow?.(), 50)
                           }} />
                           {canMove &&
                               <YellowButton size="sm" icon={faArrowRight} label="Move Folder" onPress={() => setMoveFolder(true)} />

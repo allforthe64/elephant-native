@@ -1,5 +1,5 @@
-import { StyleSheet, Text, View, Modal, Pressable, TextInput } from 'react-native'
-import React, {useEffect, useMemo, useState} from 'react'
+import { StyleSheet, Text, View, Modal, Pressable } from 'react-native'
+import React, {useMemo, useState} from 'react'
 import { ScrollView } from 'react-native-gesture-handler'
 
 //fontAwesome imports
@@ -16,7 +16,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { tabletStyle, useResponsiveLayout } from '../../hooks/useResponsiveLayout'
 import KeyboardSafeForm from '../ui/KeyboardSafeForm'
 import YellowButton from '../ui/YellowButton'
-import { useAutoFocusOn } from '../../hooks/useAutoFocusOn'
+import DeferredFocusTextInput from '../ui/DeferredFocusTextInput'
+import { useModalSheetReady } from '../../hooks/useModalSheetReady'
 import { useHardwareBack } from '../../hooks/useHardwareBack'
 import { sortByName } from '../../utils/sortByName'
 
@@ -25,14 +26,9 @@ const FocusedFolder = ({folder, folders, files, clear, getTargetFolder, addFolde
     const insets = useSafeAreaInsets()
 
     const [add, setAdd] = useState(false)
-    const [sheetReady, setSheetReady] = useState(false)
     const [newFolderName, setNewFolderName] = useState('')
     const [focusedFileId, setFocusedFileId] = useState(null)
-    const folderRef = useAutoFocusOn(add && sheetReady, 200)
-
-    useEffect(() => {
-        if (!add) setSheetReady(false)
-    }, [add])
+    const { sheetReady, onShow: onSheetShow } = useModalSheetReady(add)
 
     // Read the folder and its contents from the live lists so renames and moves show up immediately.
     const current = folders.find(f => f.id === folder.folder.id) || folder.folder
@@ -103,19 +99,14 @@ const FocusedFolder = ({folder, folders, files, clear, getTargetFolder, addFolde
                           animationType='slide'
                           onRequestClose={() => {
                             setAdd(false)
-                            setSheetReady(false)
                             setNewFolderName('')
                           }}
-                          onShow={() => {
-                            setSheetReady(true)
-                            folderRef.focusNow?.()
-                          }}
+                          onShow={onSheetShow}
                         >
                             <View style={tabletStyle(isTablet, {flex: 1, height: '100%', width: '100%', backgroundColor: '#fff'}, {flex: 1, maxWidth: modalMaxWidth, alignSelf: 'center'})}>
                                 <View style={{display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', paddingRight: '5%', paddingTop: '10%',width: '100%'}}>
                                     <Pressable onPress={() => {
                                         setAdd(false)
-                                        setSheetReady(false)
                                         setNewFolderName('')
                                     }}>
                                     <FontAwesomeIcon icon={faXmark} color={'#593060'} size={30}/>
@@ -128,17 +119,13 @@ const FocusedFolder = ({folder, folders, files, clear, getTargetFolder, addFolde
                                         <View style={styles.iconHolder}>
                                         <FontAwesomeIcon icon={faFolder} size={22} color='#9F37B0'/>
                                         </View>
-                                        <TextInput
+                                        <DeferredFocusTextInput
+                                          ready={sheetReady}
                                           placeholder='Enter new name'
                                           placeholderTextColor={'#593060'}
                                           value={newFolderName}
                                           style={styles.addFolderInput}
                                           onChangeText={(e) => setNewFolderName(e)}
-                                          ref={folderRef}
-                                          autoFocus
-                                          showSoftInputOnFocus
-                                          blurOnSubmit={false}
-                                          onLayout={() => folderRef.focusNow?.()}
                                         />
                                     </View>
                                     <YellowButton

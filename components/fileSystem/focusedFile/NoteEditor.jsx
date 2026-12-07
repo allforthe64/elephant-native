@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react'
-import { Modal, View, Text, TextInput, Pressable, Keyboard, StyleSheet } from 'react-native'
+import { Modal, View, Text, Pressable, Keyboard, StyleSheet } from 'react-native'
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome'
 import { faCheck, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import YellowButton from '../../ui/YellowButton'
+import DeferredFocusTextInput from '../../ui/DeferredFocusTextInput'
 import { useKeyboardHeight } from '../../../hooks/useKeyboardHeight'
 import { useResponsiveLayout } from '../../../hooks/useResponsiveLayout'
-import { useAutoFocusOn } from '../../../hooks/useAutoFocusOn'
+import { useModalSheetReady } from '../../../hooks/useModalSheetReady'
 
 /** Full-screen editor for a note; `note` comes from useNote(). */
 const NoteEditor = ({ note, onSave, onClose }) => {
@@ -14,31 +15,22 @@ const NoteEditor = ({ note, onSave, onClose }) => {
   const insets = useSafeAreaInsets()
   const keyboardHeight = useKeyboardHeight()
   const [editing, setEditing] = useState(false)
-  const [sheetReady, setSheetReady] = useState(false)
+  const { sheetReady, onShow } = useModalSheetReady(true)
   const ready = note.status === 'ready'
-  const inputRef = useAutoFocusOn(sheetReady && ready, 200)
+  // Mount the focusable input only after the Modal window is ready AND note text is loaded
+  const inputReady = sheetReady && ready
 
   useEffect(() => {
     if (!editing) Keyboard.dismiss()
-    else inputRef.focusNow?.()
-  }, [editing, inputRef])
-
-  // Note text may finish loading after the sheet is already open
-  useEffect(() => {
-    if (sheetReady && ready) inputRef.focusNow?.()
-  }, [sheetReady, ready, inputRef])
+  }, [editing])
 
   return (
     <Modal
       animationType="slide"
       presentationStyle="pageSheet"
       onRequestClose={onClose}
-      onShow={() => {
-        setSheetReady(true)
-        if (ready) inputRef.focusNow?.()
-      }}
+      onShow={onShow}
     >
-      {/* Pad by keyboard height instead of translating: the note box starts at the top, so a lift would push it off-screen */}
       <View
         style={[
           styles.sheet,
@@ -53,8 +45,8 @@ const NoteEditor = ({ note, onSave, onClose }) => {
         </View>
         <Text style={[styles.heading, { marginBottom: keyboardHeight > 0 ? 12 : 24 }]}>Edit Note:</Text>
         <View style={styles.body}>
-          <TextInput
-            ref={inputRef}
+          <DeferredFocusTextInput
+            ready={inputReady}
             multiline
             value={note.text}
             editable={ready}
@@ -67,12 +59,6 @@ const NoteEditor = ({ note, onSave, onClose }) => {
             placeholderTextColor="#593060"
             onChangeText={note.setText}
             onFocus={() => { if (ready) setEditing(true) }}
-            autoFocus={ready}
-            showSoftInputOnFocus
-            blurOnSubmit={false}
-            onLayout={() => {
-              if (ready) inputRef.focusNow?.()
-            }}
           />
           <View style={styles.actions}>
             <YellowButton

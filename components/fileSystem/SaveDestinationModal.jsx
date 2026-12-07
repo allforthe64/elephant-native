@@ -1,51 +1,31 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import { Modal } from 'react-native'
 import DestinationPicker from './DestinationPicker'
 import SaveDestinationActions from './SaveDestinationActions'
-import { useAutoFocusOn } from '../../hooks/useAutoFocusOn'
+import { useModalSheetReady } from '../../hooks/useModalSheetReady'
 
 /**
  * "Save To..." sheet driven by useSaveDestination().
  * Pass `nameHeading` to show a naming step (custom name or timestamp) first.
  */
 const SaveDestinationModal = ({ save, title, nameHeading, onSaveStaging, onConfirm }) => {
-  const [sheetReady, setSheetReady] = useState(false)
-  const naming = !!nameHeading && !save.nameGiven
-  const nameRef = useAutoFocusOn(naming && sheetReady, 200)
-
-  useEffect(() => {
-    if (!save.preAdd) setSheetReady(false)
-  }, [save.preAdd])
-
-  // Add-folder swaps in after the sheet is already open — nudge focus again
-  useEffect(() => {
-    if (sheetReady && save.addFolderForm) {
-      save.addFolderInputRef.focusNow?.()
-    }
-  }, [sheetReady, save.addFolderForm, save.addFolderInputRef])
+  const { sheetReady, onShow } = useModalSheetReady(!!save.preAdd)
 
   return (
     <Modal
       animationType="slide"
       presentationStyle="pageSheet"
       onRequestClose={save.close}
-      onShow={() => {
-        setSheetReady(true)
-        if (naming) nameRef.focusNow?.()
-        else if (save.addFolderForm) save.addFolderInputRef.focusNow?.()
-      }}
+      onShow={onShow}
     >
       <DestinationPicker
         save={save}
         title={title}
         nameHeading={nameHeading}
-        nameRef={nameRef}
+        sheetReady={sheetReady}
         footer={
           <SaveDestinationActions
-            onAddFolder={() => {
-              save.setAddFolderForm(true)
-              setTimeout(() => save.addFolderInputRef.focusNow?.(), 50)
-            }}
+            onAddFolder={() => save.setAddFolderForm(true)}
             onSaveStaging={onSaveStaging}
             onConfirmMove={onConfirm}
             confirmDisabled={!save.canConfirm}

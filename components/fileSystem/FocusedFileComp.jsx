@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useToast } from 'react-native-toast-notifications'
 
 import { useResponsiveLayout } from '../../hooks/useResponsiveLayout'
-import { useAutoFocusOn } from '../../hooks/useAutoFocusOn'
 import { useUserDoc } from '../../hooks/useUserDoc'
 import { useFocusedFile } from '../../hooks/useFocusedFile'
 import { useNote } from '../../hooks/useNote'
@@ -34,7 +33,6 @@ const FocusedFileComp = ({ file, focus, deleteFile, renameFileFunction, handleFi
   const [view, setView] = useState('details')
   const [expanded, setExpanded] = useState(null)
   const [renameText, setRenameText] = useState('')
-  const renameInputRef = useAutoFocusOn(view === 'rename')
 
   const kind = getFileKind(file.fileName)
 
@@ -117,7 +115,6 @@ const FocusedFileComp = ({ file, focus, deleteFile, renameFileFunction, handleFi
           <RenameFileForm
             value={renameText}
             onChangeText={setRenameText}
-            inputRef={renameInputRef}
             onRename={renameOnly}
             onRenameAndMove={startRenameAndMove}
           />
@@ -142,10 +139,7 @@ const FocusedFileComp = ({ file, focus, deleteFile, renameFileFunction, handleFi
               fileURL={fileURL}
               kind={kind}
               isNote={note.isNote}
-              onRename={() => {
-                setView('rename')
-                setTimeout(() => renameInputRef.focusNow?.(), 50)
-              }}
+              onRename={() => setView('rename')}
               onMove={() => setView('move')}
               onEditNote={() => setView('note')}
               onDelete={() => setView('delete')}
