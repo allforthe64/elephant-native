@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "elephant-native",
+    "name": "My Elephant App",
     "slug": "elephant-native",
     "version": "1.5.7",
     "orientation": "default",
@@ -54,29 +54,29 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera",
-          "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone",
+          "cameraPermission": "My Elephant uses the camera to take photos and videos, scan documents, and scan QR codes for your files.",
+          "microphonePermission": "My Elephant uses the microphone to record audio with videos and for voice recordings you save to your account.",
           "recordAudioAndroid": true
         }
       ],
       [
         "expo-av",
         {
-          "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone"
+          "microphonePermission": "My Elephant uses the microphone to record audio notes and clips you save to your account."
         }
       ],
       [
         "expo-media-library",
         {
-          "photosPermission": "Allow $(PRODUCT_NAME) to access your photos so you can save and organize them in your account.",
-          "savePhotosPermission": "Allow $(PRODUCT_NAME) to save photos and videos you capture to your photo library.",
+          "photosPermission": "My Elephant needs photo library access so you can choose existing photos and videos to upload and organize in your account.",
+          "savePhotosPermission": "My Elephant saves photos and videos you capture to your photo library when you choose to keep a local copy.",
           "isAccessMediaLocationEnabled": false
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow $(PRODUCT_NAME) to access your photos so you can upload them to your account."
+          "photosPermission": "My Elephant needs photo library access so you can upload photos and images into your files."
         }
       ],
       [
