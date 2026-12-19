@@ -14,7 +14,8 @@ import CameraControls from '../../components/camera/CameraControls'
 import CaptureReview from '../../components/camera/CaptureReview'
 import { enqueueUploads, randomQueueId } from '../../utils/uploadQueue'
 import { useSaveDestination } from '../../hooks/useSaveDestination'
-import { ensureMicrophoneGranted, useCameraSetup } from '../../hooks/useCameraSetup'
+import { useCameraSetup } from '../../hooks/useCameraSetup'
+import { ensureMicrophonePermission } from '../../utils/permissions'
 
 const clampZoom = (z) => Math.min(1, Math.max(0, z))
 
@@ -63,7 +64,7 @@ export default function CameraComponent() {
 
     const takeVideo = async () => {
         try {
-            const micOk = await ensureMicrophoneGranted()
+            const micOk = await ensureMicrophonePermission()
             if (!micOk) {
                 alert('Microphone permission is required to record video with sound. Enable it in Settings and try again.')
                 return
@@ -142,7 +143,7 @@ export default function CameraComponent() {
 
     useEffect(() => {
         if (!videoMode) return
-        ensureMicrophoneGranted().catch(() => {})
+        ensureMicrophonePermission().catch(() => {})
     }, [videoMode])
 
     // Zoom follows the fingers: each update scales from the zoom the pinch started at.

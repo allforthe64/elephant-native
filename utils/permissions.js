@@ -1,4 +1,5 @@
-import { PermissionsAndroid } from 'react-native'
+import { PermissionsAndroid, Platform } from 'react-native'
+import { Audio } from 'expo-av'
 
 /**
  * Only ask the OS when a permission isn't granted yet.
@@ -20,4 +21,29 @@ export async function ensureAndroidPermission(permission) {
   if (await PermissionsAndroid.check(permission)) return true
   const result = await PermissionsAndroid.request(permission)
   return result === PermissionsAndroid.RESULTS.GRANTED
+}
+
+let microphoneRequest = null
+
+/**
+ * RECORD_AUDIO on Android. Expo's getPermissions can report canAskAgain=false
+ * after a request that never actually showed the system dialog, which made
+ * ensurePermission skip the prompt for both Camera and Audio Recorder.
+ */
+export async function ensureMicrophonePermission() {
+  if (!microphoneRequest) {
+    microphoneRequest = (async () => {
+      if (Platform.OS === 'android') {
+        return ensureAndroidPermission(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO)
+      }
+      const result = await ensurePermission(
+        Audio.getPermissionsAsync,
+        Audio.requestPermissionsAsync
+      )
+      return result?.granted === true || result?.status === 'granted'
+    })().finally(() => {
+      microphoneRequest = null
+    })
+  }
+  return microphoneRequest
 }

@@ -22,7 +22,7 @@ import { TestIds } from '../../constants/testIds'
 import { useResponsiveLayout } from '../../hooks/useResponsiveLayout'
 import { useKeyboardHeight } from '../../hooks/useKeyboardHeight'
 import { useSaveDestination } from '../../hooks/useSaveDestination'
-import { ensurePermission } from '../../utils/permissions'
+import { ensureMicrophonePermission } from '../../utils/permissions'
 import { enqueueUploads } from '../../utils/uploadQueue'
 
 const AudioRecorder = () => {
@@ -148,8 +148,7 @@ const AudioRecorder = () => {
         recorderBusyRef.current = true
 
         try {
-            const permission = await ensurePermission(Audio.getPermissionsAsync, Audio.requestPermissionsAsync)
-            const granted = permission?.granted === true || permission?.status === 'granted'
+            const granted = await ensureMicrophonePermission()
 
             if (!granted) {
                Alert.alert('Please grant permission to Elephant App to access microphone')

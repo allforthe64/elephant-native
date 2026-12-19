@@ -1,39 +1,16 @@
 import { useEffect } from 'react'
-import { Linking } from 'react-native'
-import { Camera, useCameraPermissions } from 'expo-camera'
+import { Linking, Platform } from 'react-native'
+import { useCameraPermissions } from 'expo-camera'
 import { Audio } from 'expo-av'
 import * as MediaLibrary from 'expo-media-library'
-import { ensurePermission } from '../utils/permissions'
-
-const microphoneGranted = (result) =>
-  result?.granted === true || result?.status === 'granted'
-
-let microphoneRequest = null
-
-/**
- * Android camera recording rejects immediately unless RECORD_AUDIO is already
- * granted. Request through expo-camera so the same module that checks the
- * permission is the one that asks for it.
- */
-export async function ensureMicrophoneGranted() {
-  if (!microphoneRequest) {
-    microphoneRequest = ensurePermission(
-      () => Camera.getMicrophonePermissionsAsync(),
-      () => Camera.requestMicrophonePermissionsAsync()
-    ).finally(() => {
-      microphoneRequest = null
-    })
-  }
-  const result = await microphoneRequest
-  return microphoneGranted(result)
-}
+import { ensureMicrophonePermission, ensurePermission } from '../utils/permissions'
 
 /**
  * Camera permission plus the secondary permissions the camera screen needs.
  * Microphone and media library are requested after the camera is granted, so
- * they never block the live preview. Requests are independent so a media-library
- * prompt cannot skip the microphone. On unmount the shared audio session is
- * released so AudioRecorder can reclaim the mic.
+ * they never block the live preview. Microphone is requested first and on its
+ * own so a media-library prompt cannot skip it. On unmount the shared audio
+ * session is released so AudioRecorder can reclaim the mic.
  */
 export function useCameraSetup() {
   const [permission, requestPermission] = useCameraPermissions()
@@ -42,7 +19,11 @@ export function useCameraSetup() {
     if (!permission?.granted) return
     ;(async () => {
       try {
-        await ensureMicrophoneGranted()
+        // Let the camera-permission dialog fully dismiss before asking for mic.
+        if (Platform.OS === 'android') {
+          await new Promise((resolve) => setTimeout(resolve, 350))
+        }
+        await ensureMicrophonePermission()
       } catch (err) {
         console.warn('Microphone permission error:', err)
       }
