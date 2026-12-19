@@ -14,7 +14,7 @@ import CameraControls from '../../components/camera/CameraControls'
 import CaptureReview from '../../components/camera/CaptureReview'
 import { enqueueUploads, randomQueueId } from '../../utils/uploadQueue'
 import { useSaveDestination } from '../../hooks/useSaveDestination'
-import { useCameraSetup } from '../../hooks/useCameraSetup'
+import { ensureMicrophoneGranted, useCameraSetup } from '../../hooks/useCameraSetup'
 
 const clampZoom = (z) => Math.min(1, Math.max(0, z))
 
@@ -63,6 +63,11 @@ export default function CameraComponent() {
 
     const takeVideo = async () => {
         try {
+            const micOk = await ensureMicrophoneGranted()
+            if (!micOk) {
+                alert('Microphone permission is required to record video with sound. Enable it in Settings and try again.')
+                return
+            }
             setRecording(true)
             const recordedVideo = await cameraRef.current.recordAsync({ mute: false })
             setVideoObj(recordedVideo)
@@ -131,6 +136,15 @@ export default function CameraComponent() {
         if (!recording) setFacing(prev => prev === 'back' ? 'front' : 'back')
     }
 
+    const toggleVideoMode = () => {
+        setVideoMode(prev => !prev)
+    }
+
+    useEffect(() => {
+        if (!videoMode) return
+        ensureMicrophoneGranted().catch(() => {})
+    }, [videoMode])
+
     // Zoom follows the fingers: each update scales from the zoom the pinch started at.
     const zoomRef = useRef(0)
     const pinchStartZoom = useRef(0)
@@ -185,7 +199,7 @@ export default function CameraComponent() {
                             onToggleSession={() => setSession(prev => !prev)}
                             onFlip={toggleFacing}
                             videoMode={videoMode}
-                            onToggleMode={() => setVideoMode(prev => !prev)}
+                            onToggleMode={toggleVideoMode}
                             recording={recording}
                             onTakePhoto={takePic}
                             onStartVideo={takeVideo}
