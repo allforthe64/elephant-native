@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { ScrollView, View, Text, StyleSheet, TouchableOpacity } from 'react-native'
+import { ScrollView, View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native'
 import { List } from 'react-native-paper'
 
 import { useNavigation } from '@react-navigation/native'
@@ -7,6 +7,19 @@ import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome'
 import { faArrowLeft } from '@fortawesome/free-solid-svg-icons'
 import ContentShell from '../components/ui/ContentShell'
 import { useResponsiveLayout, tabletStyle } from '../hooks/useResponsiveLayout'
+
+const SUPPORT_EMAIL = 'connect@myelephantapp.com'
+
+const SupportEmail = ({ style }) => (
+  <Text
+    style={[styles.email, style]}
+    onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`)}
+    accessibilityRole="link"
+    accessibilityLabel={`Email ${SUPPORT_EMAIL}`}
+  >
+    {SUPPORT_EMAIL}
+  </Text>
+)
 
 const FAQs = () => {
   const [expanded, setExpanded] = useState(null)
@@ -26,7 +39,7 @@ const FAQs = () => {
 
       <Text style={styles.subtitle}>
         Have a question that isn’t answered below? Contact us at{' '}
-        <Text style={styles.email}>connect@myelephantapp.com</Text>
+        <SupportEmail />
       </Text>
 
       <List.Accordion
@@ -93,7 +106,10 @@ const FAQs = () => {
       >
         <View style={styles.details}>
           <Text style={styles.paragraph}>
-            To be discussed / chosen by Will and Jeff
+            We back up and store your account information and files every 24 hours. We can also recover it from any point in the previous 7 days in the event of a catastrophic change or deletion.
+          </Text>
+          <Text style={styles.paragraph}>
+            Your photos, recordings, documents, and other files are stored with Google Cloud Storage and data related to your account is stored in Google Firestore. Back up files and data is never shared with or sold to third parties outside of the relevant Google services used for storing the back up data and our development team. For questions about retention or a copy of your data, contact us at <SupportEmail />.
           </Text>
         </View>
       </List.Accordion>
@@ -216,7 +232,8 @@ const styles = StyleSheet.create({
   },
 
   email: {
-    fontWeight: '700'
+    fontWeight: '700',
+    textDecorationLine: 'underline'
   },
 
   accordion: {
